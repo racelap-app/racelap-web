@@ -1,0 +1,21 @@
+# Pone LapBro.apk en la página de descargas. La app se compila y se firma en el repositorio privado;
+# aquí solo llega el archivo ya firmado, en la rama «descarga».
+name: Descarga de la app
+on:
+  push:
+    branches: [descarga]
+permissions:
+  contents: write
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Subir a la página de descargas (app-pruebas)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s LapBro.apk
+          gh release view app-pruebas >/dev/null 2>&1 || gh release create app-pruebas --prerelease --target main --title "LapBro · app de pruebas" --notes "App de pruebas para Android. Carga el juego desde https://lapbro.app/"
+          gh release upload app-pruebas LapBro.apk --clobber
